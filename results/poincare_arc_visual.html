@@ -1,0 +1,246 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--foreground, #e5e7eb);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+  .panel {
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 10px);
+    padding: 14px;
+  }
+  .title { font-size: 13px; font-weight: 600; margin: 0 0 3px 0; }
+  .sub { font-size: 11px; color: var(--muted-foreground, #9ca3af); margin: 0 0 10px 0; }
+  canvas.disk { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
+  .arc-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .arc-box { text-align: center; }
+  .arc-lbl { font-size: 10px; color: var(--muted-foreground, #9ca3af); margin-bottom: 4px; font-weight: 600; }
+  .arc-lbl.good { color: #34d399; }
+  .arc-lbl.bad { color: #fb7185; }
+  canvas.grid {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    display: block;
+    border-radius: 6px;
+    border: 1px solid rgba(148,163,184,0.22);
+    image-rendering: pixelated;
+  }
+  .badge-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .badge {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .badge-val { font-size: 18px; font-weight: 700; font-family: var(--font-mono, monospace); color: #34d399; }
+  .badge-val.bad { color: #fb7185; }
+  .badge-lbl { font-size: 10px; color: var(--muted-foreground, #9ca3af); margin-top: 2px; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--muted-foreground, #9ca3af);
+    justify-content: center;
+  }
+  .leg { display: flex; align-items: center; gap: 4px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  @media (max-width: 560px) { .top { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="panel">
+      <div class="title">Poincaré Concept Disk (Option-A Reification)</div>
+      <div class="sub">4 hidden visual rules invented inward · golden path = composed rule</div>
+      <canvas id="disk" class="disk" width="320" height="320"></canvas>
+      <div class="legend">
+        <span class="leg"><span class="dot" style="background:#f59e0b"></span>recolor</span>
+        <span class="leg"><span class="dot" style="background:#38bdf8"></span>flip_h</span>
+        <span class="leg"><span class="dot" style="background:#a78bfa"></span>rot_90</span>
+        <span class="leg"><span class="dot" style="background:#34d399"></span>gravity</span>
+        <span class="leg"><span class="dot" style="background:#6b7280"></span>noise</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="title">Unseen 2-Rule ARC Puzzle: rot_90 → recolor</div>
+      <div class="sub">Never paired in training · solved zero-shot via M1 → M0</div>
+      <div class="arc-row">
+        <div class="arc-box">
+          <div class="arc-lbl">Unseen Input</div>
+          <canvas id="gIn" class="grid" width="96" height="96"></canvas>
+        </div>
+        <div class="arc-box">
+          <div class="arc-lbl good">Poincaré-RCD ✓</div>
+          <canvas id="gPred" class="grid" width="96" height="96"></canvas>
+        </div>
+        <div class="arc-box">
+          <div class="arc-lbl bad">No-Reify Base ✗</div>
+          <canvas id="gNN" class="grid" width="96" height="96"></canvas>
+        </div>
+      </div>
+      <div class="arc-row" style="margin-top:6px;">
+        <div class="arc-box">
+          <div class="arc-lbl">Demo 1 Input</div>
+          <canvas id="dIn" class="grid" width="96" height="96"></canvas>
+        </div>
+        <div class="arc-box">
+          <div class="arc-lbl">Demo 1 Output</div>
+          <canvas id="dOut" class="grid" width="96" height="96"></canvas>
+        </div>
+        <div class="arc-box">
+          <div class="arc-lbl">Ground Truth</div>
+          <canvas id="gTrue" class="grid" width="96" height="96"></canvas>
+        </div>
+      </div>
+      <div class="badge-row">
+        <div class="badge">
+          <div class="badge-val">36 / 36 (100%)</div>
+          <div class="badge-lbl">Poincaré-RCD exact pixel solve</div>
+        </div>
+        <div class="badge">
+          <div class="badge-val bad">0 / 36 (0%)</div>
+          <div class="badge-lbl">No-reification baseline</div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+const D = {"Z_ep": [[0.24074981567440898, -0.8741574894528642], [-0.9248148328452497, 0.16827811785675795], [0.2420262501744406, -0.8758379478114053], [0.25566875080469226, -0.8917306921920609], [0.25613078273783313, -0.8640440218015247], [0.2409709979952226, -0.8740789933148554], [0.24729096608880297, -0.8916810540753501], [0.23847768239752076, -0.8696771961802933], [0.35712049874719604, 0.5259827008874282], [-0.939094878590318, 0.04124086572121843], [0.05513160301820358, 0.7720000772403847], [0.006776668695457139, 0.8642114715600365], [-0.6586988234659321, -0.656637455750193], [0.6077832807075817, -0.707816345309648], [-0.9335308320457711, 0.11009171458347769], [0.02280954108358742, 0.8742459372108632], [-0.7785777720229202, -0.5094441139600581], [0.8458188150885283, -0.25919112925262], [0.7480100374115616, -0.3126676682787126], [-0.8335917533527819, -0.41056234560246685], [0.23908755557051242, -0.3416347450079551], [-0.9128347977372384, 0.22434935266234854], [0.6859635462949645, -0.3762139937474086], [0.7881934179806254, -0.2986119899682188], [-0.3671572837303267, -0.1505549694741325], [-0.4515512849639001, -0.10431366025618957], [-0.8140579012428008, -0.1819299828493553], [-0.0958011182372867, -0.20381839443944935], [-0.38386876601890263, -0.13933872809293074], [-0.30452293723955604, -0.25119829757158596], [-0.38394330164905444, -0.13939139643586143], [-0.04186713699340837, -0.25000708047695247], [-0.879196856121295, 0.3325851592997364], [-0.8977055782997068, 0.27879148962905764], [-0.9390393647106426, -0.04248613331232399], [-0.2711100872423825, 0.8715400985036518], [0.5157667101881557, 0.7858655741675462], [-0.6450891917753376, -0.0874918016938151], [-0.8563820364317145, 0.3875691005189519], [-0.39670289811153947, -0.7443205246827351]], "true_rule_ids": [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, -1, -1, -1, -1, -1, -1, -1, -1], "concepts": [{"pos": [0.12786913255055987, -0.4562039779015349], "members": [0, 2, 3, 4, 5, 6, 7], "name": "M0", "true_dom": "recolor", "purity": 1.0}, {"pos": [0.34393563072400396, -0.16518523073051117], "members": [17, 18, 20, 22, 23], "name": "M1", "true_dom": "rot_90", "purity": 1.0}, {"pos": [-0.1507043072846952, -0.09201195912978473], "members": [24, 25, 27, 28, 29, 30, 31], "name": "M2", "true_dom": "gravity", "purity": 1.0}, {"pos": [0.01775573532741441, 0.406429949681846], "members": [8, 10, 11, 15, 35], "name": "M3", "true_dom": "flip_h", "purity": 0.8}, {"pos": [-0.4649771465492612, 0.14472361487655264], "members": [1, 21, 32, 33, 38], "name": "M4", "true_dom": "recolor", "purity": 0.2}], "solved_reified": 36, "solved_flat_nn": 0, "total_puzzles": 36, "mean_purity": 0.8, "noise_caught": 4, "showcase": {"rule_name": "rot_90 \u2192 recolor", "path_indices": [0, 1], "demo0_in": [[0, 0, 0, 0, 0, 0], [5, 0, 0, 0, 0, 0], [5, 5, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], "demo0_out": [[0, 0, 0, 6, 6, 0], [0, 0, 0, 6, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], "test_in": [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 5, 5, 0, 0, 0], [0, 0, 5, 5, 0, 0], [0, 0, 0, 0, 0, 0]], "test_pred": [[0, 0, 0, 0, 0, 0], [0, 0, 6, 0, 0, 0], [0, 6, 6, 0, 0, 0], [0, 6, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], "test_true": [[0, 0, 0, 0, 0, 0], [0, 0, 6, 0, 0, 0], [0, 6, 6, 0, 0, 0], [0, 6, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]], "nn_pred": [[0, 0, 0, 0, 0, 0], [0, 0, 5, 0, 0, 0], [0, 5, 5, 0, 0, 0], [0, 5, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]]}};
+const RULE_COLORS = ['#f59e0b', '#38bdf8', '#a78bfa', '#34d399'];
+const ARC_PALETTE = [
+  '#0f172a', // 0 bg
+  '#3b82f6', // 1 blue
+  '#ef4444', // 2 red
+  '#06b6d4', // 3 cyan
+  '#f97316', // 4 orange
+  '#22c55e', // 5 green
+  '#eab308', // 6 yellow
+];
+
+function drawArcGrid(id, mat) {
+  const c = document.getElementById(id);
+  const ctx = c.getContext('2d');
+  const H = mat.length, W = mat[0].length;
+  const cw = c.width / W, ch = c.height / H;
+  for (let r = 0; r < H; r++) {
+    for (let j = 0; j < W; j++) {
+      ctx.fillStyle = ARC_PALETTE[mat[r][j]] || '#fff';
+      ctx.fillRect(j * cw, r * ch, cw, ch);
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(j * cw + 0.5, r * ch + 0.5, cw - 1, ch - 1);
+    }
+  }
+}
+
+function drawDisk() {
+  const c = document.getElementById('disk');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  const cx = W / 2, cy = H / 2, R = W * 0.44;
+  const toPx = (p) => [cx + p[0] * R, cy - p[1] * R];
+
+  ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+  for (const f of [0.33, 0.66, 1.0]) {
+    ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(148,163,184,0.42)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+  // Member spokes to invented concepts (only top 4 high-RCD concepts M0..M3)
+  D.concepts.slice(0, 4).forEach((con) => {
+    const [x2, y2] = toPx(con.pos);
+    con.members.forEach((mIdx) => {
+      const [x1, y1] = toPx(D.Z_ep[mIdx]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+  });
+
+  // Glowing geodesic path for the showcase puzzle!
+  if (D.showcase && D.showcase.path_indices) {
+    const [ia, ib] = D.showcase.path_indices;
+    const [x1, y1] = toPx(D.concepts[ia].pos);
+    const [x2, y2] = toPx(D.concepts[ib].pos);
+    const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+    const qx = mx + (cx - mx) * 0.35, qy = my + (cy - my) * 0.35;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(qx, qy, x2, y2);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 3.0;
+    ctx.stroke();
+  }
+
+  // Episode dots
+  D.Z_ep.forEach((p, idx) => {
+    const [x, y] = toPx(p);
+    const rid = D.true_rule_ids[idx];
+    ctx.beginPath();
+    ctx.arc(x, y, rid === -1 ? 3.5 : 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = rid === -1 ? '#6b7280' : RULE_COLORS[rid];
+    ctx.fill();
+  });
+
+  // Invented concept diamonds (top 4 high-RCD concepts)
+  D.concepts.slice(0, 4).forEach((con, i) => {
+    const [x, y] = toPx(con.pos);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#fbbf24';
+    ctx.fillRect(-6, -6, 12, 12);
+    ctx.strokeStyle = '#fffbeb';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-6, -6, 12, 12);
+    ctx.restore();
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = '700 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(con.name + ' (' + con.true_dom + ')', x, y - 11);
+  });
+}
+
+drawDisk();
+if (D.showcase) {
+  drawArcGrid('gIn', D.showcase.test_in);
+  drawArcGrid('gPred', D.showcase.test_pred);
+  drawArcGrid('gNN', D.showcase.nn_pred);
+  drawArcGrid('dIn', D.showcase.demo0_in);
+  drawArcGrid('dOut', D.showcase.demo0_out);
+  drawArcGrid('gTrue', D.showcase.test_true);
+}
+</script>
+</body>
+</html>

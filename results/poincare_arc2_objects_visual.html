@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    color: var(--foreground, #e5e7eb);
+  }
+  .banner {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat {
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 10px);
+    padding: 10px 12px;
+  }
+  .sv { font-size: 20px; font-weight: 700; font-family: var(--font-mono, monospace); color: #34d399; }
+  .sv.accent { color: #fbbf24; }
+  .sl { font-size: 11px; color: var(--muted-foreground, #9ca3af); margin-top: 2px; }
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .card {
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 10px);
+    padding: 12px;
+  }
+  .hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #34d399;
+  }
+  .tag {
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    color: #fbbf24;
+    background: rgba(251,191,36,0.12);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 22px 1fr;
+    gap: 6px;
+    align-items: center;
+  }
+  .arrow { text-align: center; color: #fbbf24; font-weight: 700; font-size: 15px; }
+  canvas {
+    width: 100%;
+    max-height: 125px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    border-radius: 6px;
+    border: 1px solid rgba(148,163,184,0.22);
+    image-rendering: pixelated;
+  }
+  @media (max-width: 520px) {
+    .grid2 { grid-template-columns: 1fr; }
+    .banner { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div class="stat">
+      <div class="sv">66 / 1000</div>
+      <div class="sl">Exact ARC-AGI-2 test solves (6.6%)</div>
+    </div>
+    <div class="stat">
+      <div class="sv accent">28 → 66 (+136%)</div>
+      <div class="sl">Jump from adding Object-Level motifs</div>
+    </div>
+    <div class="stat">
+      <div class="sv">10 sec · 0 LLM</div>
+      <div class="sl">Pure CPU symbolic/relational induction</div>
+    </div>
+  </div>
+  <div class="grid2" id="cases"></div>
+<script>
+const D = {"total_tasks": 1000, "solved_pixel": 28, "solved_object": 38, "total_solved": 66, "rule_counts": {"subgrid_bool_logic": 13, "local_3x3_ca": 7, "obj_recolor:area": 6, "color_map": 4, "obj_crop:largest_obj": 3, "ray_connect:same": 3, "rot180": 2, "sym_fill_v": 2, "zoom_2x2": 2, "transpose": 2, "obj_recolor:shape": 2, "fill_holes:4": 1, "obj_recolor:area_rank": 1, "crop_bbox": 1, "obj_crop:smallest_obj": 1, "ray_connect:3": 1, "obj_crop:unique_area_obj": 1, "obj_denoise>=2": 1, "obj_keep:hole_obj": 1, "flip_h": 1, "flip_v": 1, "crop+flip_h": 1, "obj_crop:unique_shape_obj": 1, "zoom_3x3": 1, "tile_1x2": 1, "fill_holes:1": 1, "crop+cmap": 1, "ray_connect:2": 1, "ray_connect:8": 1, "sym_fill_r180": 1, "rot270": 1}, "obj_showcases": [{"task_id": "0520fde7", "rule": "subgrid_bool_logic", "test_in": [[1, 0, 1, 5, 1, 0, 1], [0, 1, 0, 5, 1, 0, 1], [1, 0, 1, 5, 0, 1, 0]], "test_pred": [[2, 0, 2], [0, 0, 0], [0, 0, 0]], "test_true": [[2, 0, 2], [0, 0, 0], [0, 0, 0]]}, {"task_id": "08ed6ac7", "rule": "obj_recolor:area_rank", "test_in": [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 5, 0, 0, 0, 0, 0, 0, 0], [0, 5, 0, 0, 0, 5, 0, 0, 0], [0, 5, 0, 0, 0, 5, 0, 0, 0], [0, 5, 0, 0, 0, 5, 0, 5, 0], [0, 5, 0, 0, 0, 5, 0, 5, 0], [0, 5, 0, 5, 0, 5, 0, 5, 0], [0, 5, 0, 5, 0, 5, 0, 5, 0], [0, 5, 0, 5, 0, 5, 0, 5, 0]], "test_pred": [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 2, 0, 0, 0], [0, 1, 0, 0, 0, 2, 0, 0, 0], [0, 1, 0, 0, 0, 2, 0, 3, 0], [0, 1, 0, 0, 0, 2, 0, 3, 0], [0, 1, 0, 4, 0, 2, 0, 3, 0], [0, 1, 0, 4, 0, 2, 0, 3, 0], [0, 1, 0, 4, 0, 2, 0, 3, 0]], "test_true": [[0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 2, 0, 0, 0], [0, 1, 0, 0, 0, 2, 0, 0, 0], [0, 1, 0, 0, 0, 2, 0, 3, 0], [0, 1, 0, 0, 0, 2, 0, 3, 0], [0, 1, 0, 4, 0, 2, 0, 3, 0], [0, 1, 0, 4, 0, 2, 0, 3, 0], [0, 1, 0, 4, 0, 2, 0, 3, 0]]}, {"task_id": "22168020", "rule": "ray_connect:same", "test_in": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [4, 0, 0, 4, 0, 0, 0, 0, 0, 0], [0, 4, 4, 0, 7, 0, 0, 0, 0, 7], [0, 4, 4, 0, 0, 7, 0, 0, 7, 0], [0, 0, 0, 0, 0, 0, 7, 7, 0, 0], [0, 0, 0, 0, 0, 0, 7, 7, 0, 0], [0, 3, 0, 0, 0, 0, 3, 0, 0, 0], [0, 0, 3, 0, 0, 3, 0, 0, 0, 0], [0, 0, 0, 3, 3, 0, 0, 0, 0, 0], [0, 0, 0, 3, 3, 0, 0, 0, 0, 0]], "test_pred": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [4, 4, 4, 4, 0, 0, 0, 0, 0, 0], [0, 4, 4, 0, 7, 7, 7, 7, 7, 7], [0, 4, 4, 0, 0, 7, 7, 7, 7, 0], [0, 0, 0, 0, 0, 0, 7, 7, 0, 0], [0, 0, 0, 0, 0, 0, 7, 7, 0, 0], [0, 3, 3, 3, 3, 3, 3, 0, 0, 0], [0, 0, 3, 3, 3, 3, 0, 0, 0, 0], [0, 0, 0, 3, 3, 0, 0, 0, 0, 0], [0, 0, 0, 3, 3, 0, 0, 0, 0, 0]], "test_true": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [4, 4, 4, 4, 0, 0, 0, 0, 0, 0], [0, 4, 4, 0, 7, 7, 7, 7, 7, 7], [0, 4, 4, 0, 0, 7, 7, 7, 7, 0], [0, 0, 0, 0, 0, 0, 7, 7, 0, 0], [0, 0, 0, 0, 0, 0, 7, 7, 0, 0], [0, 3, 3, 3, 3, 3, 3, 0, 0, 0], [0, 0, 3, 3, 3, 3, 0, 0, 0, 0], [0, 0, 0, 3, 3, 0, 0, 0, 0, 0], [0, 0, 0, 3, 3, 0, 0, 0, 0, 0]]}, {"task_id": "5582e5ca", "rule": "obj_keep:hole_obj", "test_in": [[8, 8, 6], [4, 6, 9], [8, 3, 0]], "test_pred": [[8, 8, 8], [8, 8, 8], [8, 8, 8]], "test_true": [[8, 8, 8], [8, 8, 8], [8, 8, 8]]}]};
+const ARC_PAL = [
+  '#0f172a', '#2563eb', '#dc2626', '#16a34a', '#eab308',
+  '#64748b', '#db2777', '#ea580c', '#06b6d4', '#7f1d1d'
+];
+
+function drawGrid(canvas, mat) {
+  const H = mat.length, W = mat[0].length;
+  const scale = Math.max(5, Math.floor(120 / Math.max(H, W)));
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const ctx = canvas.getContext('2d');
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      ctx.fillStyle = ARC_PAL[mat[r][c]] || '#fff';
+      ctx.fillRect(c * scale, r * scale, scale, scale);
+      ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+      ctx.lineWidth = 0.7;
+      ctx.strokeRect(c * scale + 0.35, r * scale + 0.35, scale - 0.7, scale - 0.7);
+    }
+  }
+}
+
+const box = document.getElementById('cases');
+D.obj_showcases.forEach((sc) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<div class="hdr"><span>ARC-AGI-2 · ${sc.task_id} ✓</span><span class="tag">${sc.rule}</span></div>
+    <div class="pair"><canvas></canvas><div class="arrow">→</div><canvas></canvas></div>`;
+  const [cIn, cOut] = card.querySelectorAll('canvas');
+  drawGrid(cIn, sc.test_in);
+  drawGrid(cOut, sc.test_pred);
+  box.appendChild(card);
+});
+</script>
+</body>
+</html>
