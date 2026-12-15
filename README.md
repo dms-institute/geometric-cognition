@@ -1,14 +1,20 @@
-# Flow Field Cognition
+# Geometric Cognition
 
-DMSI's research model of cognition: thinking as propagation through a flow field rather than next-token prediction.
+A theory of cognition, and an AI that implements it.
 
-Given an input state `x`, inference propagates through a resolvent flow field,
-roughly `K_res(z) = (I − αA(z))⁻¹ − I − αA(z)`, which composes multi-hop consequences along the field.
+**The theory** (`theory/`) treats cognition as geometry: problems, goals and concepts live in a
+problem space with its own intrinsic metric, and thinking is flow through that space. The working
+theory is in [`theory/theory.md`](theory/theory.md). The TAME formalization, with its intrinsic
+problem-space metrics and preregistered tests, lives in [`tame-wm`](https://github.com/dms-institute/tame-wm).
+
+**The AI** (`src/`) implements this theory. Given an input state `x`, inference propagates through a resolvent
+**flow field**, roughly `K_res(z) = (I − αA(z))⁻¹ − I − αA(z)`, which composes multi-hop consequences.
 Candidate operators and problem signatures are embedded on a Poincaré disk.
 Hyperbolic proximity and RCD (parsimony) scoring decide which hypotheses and compositions to try first,
 and winning compositions are reified as reusable concepts.
 
-The full working theory is in [`docs/theory.md`](docs/theory.md).
+Theory and implementation are kept together on purpose. The experiments are tests of the theory,
+so a change to a definition and the result it produces should land in the same commit.
 
 ## Status: research prototype
 
@@ -42,15 +48,16 @@ Open the `results/*_visual.html` files in a browser to explore the Poincaré dis
 ## Layout
 
 ```
-src/       solvers and agents (poincare_rcd_*.py)
+src/       the AI: solvers and agents (poincare_rcd_*.py)
 results/   visualisation data and HTML viewers from recorded runs
-docs/      theory
+theory/    the theory (math)
 ```
 
 ## Related
 
-- [`inference-engine`](https://github.com/dms-institute/inference-engine): fast runtime and kernels for this model and for local LLMs.
-- [`tame-wm`](https://github.com/dms-institute/tame-wm), [`dmst-wm`](https://github.com/dms-institute/dmst-wm): DMSI world models.
+- [`inference-engine`](https://github.com/dms-institute/inference-engine): fast runtime and kernels for this AI and for local LLMs.
+- [`tame-wm`](https://github.com/dms-institute/tame-wm): the formal TAME world model and differential-geometric paper.
+- [`dmst-wm`](https://github.com/dms-institute/dmst-wm): the DMST world model.
 
 ## License
 
