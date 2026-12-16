@@ -1,10 +1,12 @@
-# Flow-field cognition and multiscale agency
+# Geometric Cognition: Flow Fields, Goals, and Changes of Representation
 
-A mathematical working theory for TAME and geometric cognition · draft 10
+Geometric Cognition project · working theory paper · draft 11
 
-**Central conjecture.** Learning and coordination can make a single internal feedback rule effective across disturbances that previously required different instructions. The empirical question is which changes to internal dynamics produce that generalization, at what cost, and for whose goals.
+## Abstract
 
-A solver can also change how it represents a problem. Sections 13–16 develop the conjecture that useful changes make solutions cheaper by changing the operations the solver can perform. They connect this account to a mechanistic theory of transfer between representational spaces, with examples from AI, tutoring, and cross-modal transfer.
+Problem difficulty depends on how a task is represented and which operations the solver can perform. We model goal-directed activity as trajectories with explicit transitions and costs. In a finite model with partial information, we characterize the number of instructions required for a system to achieve a goal by a deadline and bound how that cost changes when its repertoire of feedback rules is replaced. Worked systems show how interventions can distinguish different goals or reveal distinctions lost by an abstraction. We then formalize what must be preserved when a solver extracts a problem from language and changes its representation. The main hypothesis is that a solver can learn to choose or construct transformations that repay their cost on unseen problems. We give criteria for testing this hypothesis and propose experiments in AI and tutoring.
+
+**Scope.** Sections 1–12 develop the mathematical models, finite examples, and a retrospective TAME case study. Sections 13–16 connect those results to problem formulation, changes of representation, and transfer between spaces. The finite results hold under the stated assumptions. The proposed learning mechanism and tutoring advantage remain to be tested.
 
 ## 1. From distinctions to dynamics
 
@@ -62,13 +64,13 @@ Fix a goal and common X. Compare A at deadline t with B at deadline s. Their int
 
 **Proof.** Replace each column of an optimal A cover by at most r columns of B. This gives the upper bound on counts. Round logs using ⌈a+b⌉ ≤ ⌈a⌉+⌈b⌉. For equality choose Y equal to the maximizing A basin. A needs exactly one column there. The same witness proves infinite loss if a situation becomes unreachable. ∎
 
-This sharpens the replacement bound in [the communication derivation](theory.md). The worst loss always has a witness that A handles without advice. The maximizing subset can be atypical. Report the original test family alongside it.
+This sharpens the replacement bound in [the communication derivation](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/proofs/Communication.md). The worst loss always has a witness that A handles without advice. The maximizing subset can be atypical. Report the original test family alongside it.
 
 **Composition.** At aligned intermediate deadlines r(A,C) ≤ r(A,B) r(B,C) by replacing twice when the factors are finite. A hierarchy of verified replacements therefore has additive upper bounds in bits. Each replacement must be valid at the actual interface. Isolated component scores do not guarantee compatibility of simultaneous messages, timing or shared resources.
 
 **Learning criterion.** B preserves or improves A's instruction cost on every subset exactly when every nonempty old basin fits inside some new basin. This follows by setting r = 1. Equal whole-family cost can hide forgetting. On three situations let A's basins be {1,2}, {3} and B's be {1}, {2,3}. Each needs one bit overall. On {1,2} B loses a bit, and on {2,3} it gains one.
 
-For repeated independent tasks with coordinatewise execution, replace K by the fractional cover number κ and use log₂ κ as the limiting bits per task. The same sharp ratio holds with fractional counts. Multiply each old fractional weight by the weights of its replacement cover and sum. Each nonempty old basin has old fractional cost one, giving equality. See [the block proof](theory.md) for the coding assumptions.
+For repeated independent tasks with coordinatewise execution, replace K by the fractional cover number κ and use log₂ κ as the limiting bits per task. The same sharp ratio holds with fractional counts. Multiply each old fractional weight by the weights of its replacement cover and sum. Each nonempty old basin has old fractional cost one, giving equality. See [the block proof](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/proofs/Communication.md#independent-repetitions-with-coordinatewise-execution) for the coding assumptions.
 
 ## 4. A worked flow with an exact time price
 
@@ -92,7 +94,7 @@ To test autonomous regulation, freeze the default controller, perturb the regula
 
 To test collective competence, compare optional links with disconnected controls under matched local sensing, clocks and actuators. Optional links preserve old basins by silence. For two nodes privately observing one bit each and both required to output parity, disconnected nodes need one broadcast bit. Holding one local input fixed proves necessity. Exchanging the two local bits in one simultaneous round suffices without guidance if the deadline permits delivery. Record those two internal bits.
 
-For learning, write W′ = L(W, experience) and freeze both versions for evaluation. Measure RCD independently. Compare goal-relevant coupling with equally active nuisance coupling, recording default recovery, both directed replacement costs and internal traffic. A rise in RCD with unchanged guidance under nuisance coupling would challenge an unconditional integration claim. No learning law or RCD implication follows from the theorem.
+For learning, write W′ = L(W, experience) and freeze both versions for evaluation. Choose an independent measure of relational integration, such as an RCD measure described in the [TAME study](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/PAPER.md). Compare goal-relevant coupling with equally active nuisance coupling, recording default recovery, both directed replacement costs and internal traffic. A rise in measured integration with unchanged guidance under nuisance coupling would challenge an unconditional integration claim. No learning law or implication about integration follows from the theorem.
 
 First sorting experiment. Enumerate small arrays, legal moves and actual local controller options. Log shortest distance, observer score and acceptance time separately. Compare the original five-input example with all six permutations. Adding 321 makes two steps impossible even with unlimited advice, since each adjacent swap removes at most one of its three inversions. This checks whether a reported communication advantage survives a change in the disturbance family.
 
@@ -472,7 +474,7 @@ The starting premise has direct precedents. Amarel studied how changing formulat
 
 ### 13.4 FEL and world models
 
-FEL can express the extracted formulation before translation. Attach each given, constraint, and requested result to its source, and record the modeling rules and unresolved choices separately. A solver can check the extracted formulation against the request before selecting a target representation. Where the target is formal, state and check the claim that lets a result transfer back. Score extraction fidelity separately from solution correctness so that a valid derivation from a misread constraint is counted as an interpretation error.
+FEL (Formal English Language) can express the extracted formulation before translation. Attach each given, constraint, and requested result to its source, and record the modeling rules and unresolved choices separately. A solver can check the extracted formulation against the request before selecting a target representation. Where the target is formal, state and check the claim that lets a result transfer back. Score extraction fidelity separately from solution correctness so that a valid derivation from a misread constraint is counted as an interpretation error. [FEL and the World Model Format Specification](https://git.dmsinstitute.org/DMSI/world-model)
 
 The world model can retain a transformation with its domain of applicability, required operations, transfer argument, known failure cases, and measured costs. This makes a solution method available to later problems, as the promotion in section 9 makes a composition available as an object at another level. An evaluation can hold out problem families or new combinations of known constraints and compare a fixed representation, a selection among supplied representations, and construction of new ones. Score correct results under the same full budget. Record how often the constructed representation itself transfers.
 
