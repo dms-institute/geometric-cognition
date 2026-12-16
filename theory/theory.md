@@ -1,8 +1,10 @@
 # Flow-field cognition and multiscale agency
 
-A mathematical working theory for TAME · draft 8
+A mathematical working theory for TAME and geometric cognition · draft 10
 
 **Central conjecture.** Learning and coordination can make a single internal feedback rule effective across disturbances that previously required different instructions. The empirical question is which changes to internal dynamics produce that generalization, at what cost, and for whose goals.
+
+A solver can also change how it represents a problem. Sections 13–16 develop the conjecture that useful changes make solutions cheaper by changing the operations the solver can perform. They connect this account to a mechanistic theory of transfer between representational spaces, with examples from AI, tutoring, and cross-modal transfer.
 
 ## 1. From distinctions to dynamics
 
@@ -207,7 +209,7 @@ There is a useful constraint on proposed learning laws. If references change onl
 
 To test target formation, keep the output law fixed, manipulate an upstream internal condition, and estimate the restored total after the condition is removed. Independently check that the new total survives redistribution and actuator clamps. Compare against a fixed target with altered recovery speed. Persistent shifts could also come from sensor drift, so measure sensor offsets separately. This separates formation of a reference from execution of a shared correction.
 
-Run `python3 emergence_check.py` for exact rational checks of the full-coupling law and clamp examples.
+Run [`emergence_check.py`](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/collective_regulation/emergence_check.py) for exact rational checks of the full-coupling law and clamp examples.
 
 ## 8. A collective that selects and defends a new reference
 
@@ -256,7 +258,7 @@ There is also a distinction between storing a choice and needing guidance. At th
 
 A next test of adaptive selection would introduce contexts in which opposite branches improve an independently measured outcome. Compare branch choice to a symmetric random seed and to a fixed bias, then reverse the context mapping. The present selector has no access to context and predicts no advantage over chance for balanced contexts independent of initialization.
 
-Run `python3 selection_check.py` for exact mode identities, numerical convergence, output recovery and clamp checks.
+Run [`selection_check.py`](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/goal_selection/selection_check.py) for exact mode identities, numerical convergence, output recovery and clamp checks.
 
 ## 9. Iterated dynamics space — promoting motifs and rewrites
 
@@ -318,7 +320,7 @@ If acceptance is observable through h, equivalent states have identical hitting 
 
 Prediction alone is insufficient evidence of agency. A passive ring passes the closure test. Test recovery, compensation and reference interventions separately. The open modeling problem is how a system discovers which observations and interventions matter. The construction tests a proposed interface and supplies counterexamples when it fails.
 
-Run `python3 motifs_check.py` to reproduce the ring partitions, both composition checks, the rule edit and the selector counterexample.
+Run [`motifs_check.py`](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/iterated_dynamics/motifs_check.py) to reproduce the ring partitions, both composition checks, the rule edit and the selector counterexample.
 
 ## 10. When does abstraction preserve the dynamics of rules?
 
@@ -367,17 +369,17 @@ Two controllers with identical present behavior may respond differently to an id
 
 The same logic applies to a collective after local damage. Section 8's stored preference concerns which branch the system occupies. Here the hidden information concerns how the mechanism responds to modification. Neither quantity alone measures intelligence, causal direction or value to the organism. The concrete prediction is that a model sufficient for ordinary behavior can fail systematically after a specific, identifiable edit.
 
-Run `python3 edits_check.py` for exhaustive checks on four-state single-edit maps and matching systems with two through four ports.
+Run [`edits_check.py`](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/iterated_dynamics/edits_check.py) for exhaustive checks on four-state single-edit maps and matching systems with two through four ports.
 
 ## 11. A test on public planarian regeneration data
 
 Can one stochastic edit of a binary outcome explain both the appearance of a double-headed pattern and the persistence of an established one? For cryptic and established histories, write p and t for their ordinary double-head rates, q and r for edited rates. A common outcome-only channel with probabilities a and b requires q = pa + (1−p)b and r = ta + (1−t)b. Hence q ≥ min(p,1−p) r. The published rates give a floor of 14.83% versus 1% observed. Even the two separate channels needed to fit the main point estimates must differ by at least 61.26 percentage points in one conditional probability.
 
-This retrospective extension of section 10 excludes a specific coarse representation under comparable scoring and sampling assumptions. A shared nonlinear change in latent propensity remains viable. The [analysis and proof](planaria/REPORT.md) document prior work, source discrepancies, statistical sensitivity and a prediction for independent data. See [Durant et al. (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5443973/).
+This retrospective extension of section 10 excludes a specific coarse representation under comparable scoring and sampling assumptions. A shared nonlinear change in latent propensity remains viable. The [analysis and proof](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/regenerative_memory/REPORT.md) document prior work, source discrepancies, statistical sensitivity and a prediction for independent data. See [Durant et al. (2017)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5443973/).
 
 ## 12. Memory seeds as initial conditions for a predictive flow
 
-In [DMST WM](t3-thread://v2/68fd644e-0755-4321-9f0f-7770792555e5/9effe180-fb00-4c61-8521-27ffaca973cd), David connects talking points to reasoning from broad concepts toward narrower ones on a Poincaré disk. Combine that suggestion with his earlier idea of intuition as saved reasoning traces. A cue can preserve the result of a useful operation, and the world model can use that result to reconstruct what matters for a later task.
+A talking point can guide reasoning from a broad concept toward narrower ones in a model using a Poincaré disk. This connects to the proposal that intuition can reuse saved reasoning traces. A cue can preserve the result of a useful operation, and the world model can use that result to reconstruct what matters for a later task.
 
 ### What must the cue recover?
 
@@ -413,10 +415,131 @@ This gives a test for a proposed memory cue. Hold visible context fixed and eval
 
 The disk suggests a search order from broad context to detailed candidates. The finite result requires no hyperbolic metric. To isolate geometry, hold the cue, candidate set, decoder storage and expansion budget fixed. Compare flat and hyperbolic search with and without replay of learned transitions on withheld questions. Score correct predictions by deadline and the number of candidates visited. An advantage confined to search speed supports a navigation claim. A shorter sufficient cue requires a separately specified restriction on encoding or decoding. With a free decoder a coordinate change alone cannot change the number of signatures.
 
-Run `python3 seeds_check.py` to reproduce the construction and fixed-site comparison.
+Run [`seeds_check.py`](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/memory_seeds/seeds_check.py) to reproduce the construction and fixed-site comparison.
+
+## 13. Problem solving by changing representations
+
+Separate a problem into **givens**, **constraints**, and **what is sought**. The givens are premises or observations. The constraints determine which candidates are admissible. What is sought specifies an answer, proof, action, or optimum and how to recognize success. For an optimization problem, the objective and the required degree of optimality are part of the success criterion.
+
+A **representation** gives the solver a vocabulary of states or expressions, a way to encode the given information and goal, and a set of available operations with costs. Arithmetic, algebraic rewriting, graph traversal, and sensorimotor action induce different operations. A constraint can appear as a test applied after a move, a restriction on which moves are allowed, or a property built into every state of the representation. All three can enforce the same requirement while inducing different search spaces.
+
+The word problem is the general case of starting with a problem expressed in language. Its target might be equations, a graph, a program specification, a simulation, or another language with operations suited to the task. The working hypothesis is that a decisive part of problem solving often consists of finding or constructing the representation in which the problem becomes tractable. After translation, standard operations can do much of the remaining work.
+
+### 13.1 Extracting the problem from language
+
+Problem formulation begins with the wording and any available context. The solver has to extract the problem before it can judge which representation will make it easier. Extraction and representation choice can inform one another. Trying to encode a problem often exposes an ambiguity or a missing condition that was easy to overlook in prose.
+
+| What to extract | What to record |
+| --- | --- |
+| Givens | The objects, quantities, relations, premises, and observations supplied. Preserve units, scope, and which object each statement concerns. |
+| Constraints | The conditions a candidate must satisfy, including limits, dependencies, and permitted actions imposed by the task. Keep preferences and objectives distinct from hard requirements. |
+| Goal | What the answer should provide, which unknowns it should determine, and what would count as success. |
+| Rules of the starting representation | Which operations are available and when they apply. Record separately any domain rule used to connect the givens to the goal. A rule adopted to model the request is a modeling assumption. |
+
+For each extracted claim, keep the supporting wording or observation. Distinguish explicit statements, consequences derived from them, and additional assumptions. Where several readings lead to different answers, retain the alternatives or ask a question that resolves the difference. A request can also be clear and still omit information needed for a unique answer. In that case an answer can state the dependence on the missing quantity or explain why the result is underdetermined.
+
+**Example.** “One pump adds 6 L/min. A second starts five minutes later and adds 4 L/min. When have the pumps added 120 L?” The stated givens are the two rates and the five-minute delay. The goal is the first time at which 120 L has been added. Measure time from the first start. The second pump's contribution is constrained to zero until minute five. To use constant-rate accumulation through the requested time, assume each pump keeps operating after it starts. Adding the volumes then gives $6t+4(t-5)=120$ for $t\ge5$. The first pump alone adds 30 L by minute five, so the target occurs in this later interval and $t=14$ minutes. Without the second start time, the same algebra gives different valid answers for different starts. The missing information belongs in the formulation.
+
+### 13.2 What a change of representation must preserve
+
+For a discrete model let a representation $R$ give a directed graph of available operations with nonnegative edge costs. Encode the givens as a starting state and specify which terminal states provide evidence of success. Let $d_R$ denote the infimum of the costs of valid paths from that start to success, with value infinity when no such path exists. This is a benchmark for solution cost. An agent may spend more discovering a path, especially when information is partial.
+
+A change $T$ from $R$ to $R'$ needs a justification for applying the result back to the original problem. For a witness, require a way to recover an admissible answer satisfying the original goal. For a certificate of impossibility, it can suffice that an original solution would imply target feasibility, so target infeasibility rules out original feasibility. For optimization, a recovered feasible answer needs a separate justification for any claimed bound or optimality. The change can discard distinctions that the required inference never uses.
+
+If $T$ is an isomorphism of the weighted move graphs that preserves the start and terminal tests, $d_R=d_{R'}$. A shorter derivation comes from a change in the effective operations or state distinctions. A new rule can make an expensive sequence available as a cheap operation. A new parameterization can remove infeasible states from the search. A projection can expose an invariant that settles a question without reconstructing all the original detail. Section 5 gives a stronger preservation test for the full dynamics. Here preservation is relative to the answer or certificate being sought.
+
+**Example.** Maximize $xy$ subject to $x+y=10$ and $x,y\ge 0$. Use the parameter $t=(x-y)/2$, so $x=5+t$, $y=5-t$, and $|t|\le 5$. The sum constraint is now built into every candidate. The objective becomes $25-t^2$. Nonnegativity of a square gives the upper bound, attained at $t=0$, and the inverse map gives $x=y=5$. This derivation works without enumerating candidate pairs. Any claim about a speedup against an algebraic solver depends on which rules that solver already has and what they cost.
+
+For an impossibility example, retain only the counts of black and white squares on a chessboard with two opposite corners removed. Each domino covers one square of each color, so a necessary condition for any tiling is equality of the two counts. The removed squares have the same color, which violates that condition. The projection discards almost all of the board geometry and still gives a valid impossibility certificate.
+
+### 13.3 The cost of a reformulation and the scope of an abstraction
+
+Charge the work of finding or constructing the translation, applying it, solving the transformed problem, and recovering and checking the result. With a fixed operation and cost model, a candidate route has cost
+
+$$
+C_{\mathrm{find}}(T)+C_{\mathrm{encode}}(T)+C_{\mathrm{solve}}(R')+C_{\mathrm{recover}}(T).
+$$
+
+Here $C_{\mathrm{solve}}(R')$ includes the actual search and verification in the target space. A shorter ideal path in $R'$ may still be harder for a particular solver to find. Comparisons should use the same success criterion and report resources such as time, memory, computation, and external hints. For a reusable abstraction, charge its construction once and measure the savings and invocation cost across a family of problems. An abstraction can make one problem more expensive and still pay for itself on later problems.
+
+This cost starts from a formulated problem. When evaluating a solver from natural-language input, also charge for extracting the formulation and resolving consequential uncertainty, including any external clarification.
+
+One can analyze the ideal route using a graph whose nodes record the active representation and the solver state. It has edges for both inference and changes of representation. If this graph retains all original paths with their original costs and accepts only solutions valid for the original problem, its distance to success is at most $d_R$. It is strictly less when some mixed path, including its translations, has cost below $d_R$. This fact concerns the availability of a cheaper route. Finding the route within a resource budget remains a separate problem.
+
+This is the connection to creativity and theory building. A solver may select a known representation or invent new objects, relations, and operations that make several problems easier at once. Grothendieck's “rising sea” describes building enough surrounding theory for a previously hard problem to become routine. A quantitative question is whether the new representation repays its construction cost on problems that were unavailable when it was built. [McLarty, *The Rising Sea*](https://www.cse.iitk.ac.in/users/nitin/courses/CS688-2022-23-II/pdfs/the-rising-sea.pdf)
+
+The starting premise has direct precedents. Amarel studied how changing formulations affects search under specified initial and terminal conditions and feasible actions. Korf treated discovering a representation as search over representations and modeled transformations that can be composed. Kaplan and Simon studied people finding a representation of the mutilated checkerboard problem. Prior work also measures reformulation costs, and DreamCoder learns reusable operations for program synthesis. The open question for geometric cognition is whether the structure of a solver's current space predicts which change will help under a specified resource budget. [Amarel (1968)](https://courses.cs.umbc.edu/undergraduate/471/spring23/02/resources/MI3-Ch.10-Amarel.pdf#page=1) · [Korf (1980)](https://www.sciencedirect.com/science/article/abs/pii/0004370280900338) · [Kaplan and Simon (1990)](https://iiif.library.cmu.edu/file/Simon_box00069_fld05312_bdl0001_doc0001/Simon_box00069_fld05312_bdl0001_doc0001.pdf) · [Choueiry et al. (2005)](https://www.sciencedirect.com/science/article/pii/S000437020400195X) · [Ellis et al., *DreamCoder*](https://arxiv.org/abs/2006.08381)
+
+### 13.4 FEL and world models
+
+FEL can express the extracted formulation before translation. Attach each given, constraint, and requested result to its source, and record the modeling rules and unresolved choices separately. A solver can check the extracted formulation against the request before selecting a target representation. Where the target is formal, state and check the claim that lets a result transfer back. Score extraction fidelity separately from solution correctness so that a valid derivation from a misread constraint is counted as an interpretation error.
+
+The world model can retain a transformation with its domain of applicability, required operations, transfer argument, known failure cases, and measured costs. This makes a solution method available to later problems, as the promotion in section 9 makes a composition available as an object at another level. An evaluation can hold out problem families or new combinations of known constraints and compare a fixed representation, a selection among supplied representations, and construction of new ones. Score correct results under the same full budget. Record how often the constructed representation itself transfers.
+
+### 13.5 Structured representations and changes of their geometry
+
+A point in a representation space can encode a composite object. For example, a plan can bind actions to roles, specify dependencies between actions, and group a sequence into a subplan. The subplan can then be an object that another plan uses. Language can express some of these structures. A usable translation must preserve the bindings and relations needed by the destination task. Two descriptions can mention the same actions and still imply different plans.
+
+This gives a way to operationalize the flow-field proposal on a finite graph. On a fixed representation, the current state affects the distribution over subsequent inference steps. A higher-order controller can also select a different representation or introduce a candidate operation. Reasoning can test a provisional connection by checking which consequences follow from it. A verified composition can be promoted to a reusable operation, with its conditions of use and a route back to the constituent steps. The operation then becomes an object that higher-order reasoning can inspect, use, or compose again. These are candidate mechanisms for the flow-field account.
+
+Distinguish a change in **search order** from a change in **available operations**. A new geometry can prioritize paths on the same move graph and save search effort while leaving the shortest valid path unchanged. A verified macro can shorten the path counted in solver operations, though executing it may still require all the constituent actions. An abstraction can also change the problem graph by identifying states whose distinctions are irrelevant to the goal. Its apparent savings count only if the returned answer passes the original success test. Report the cost of constructing and invoking a macro or abstraction, and separate reasoning cost from physical execution cost.
+
+To measure how retrieval affects FEL reasoning, compare two conditions. Give the solver a reference set of relevant passages in one and passages returned by a retrieval method in the other. Score evidence coverage, extraction of givens and constraints, and correctness of the solution separately. This helps determine whether a gain comes from finding the material or from reasoning over it.
+
+## 14. The mechanism of transfer between spaces
+
+A correspondence is a relation an observer can specify between representations. When a cognitive or artificial system uses it, a causal process must make distinctions in one representation available to the operations of the other. The process may be a direct projection, a learned interface, a distributed recurrent interaction, or a computation using variables shared between the two representations. The spaces can be distinguished operationally even when their physical implementations overlap.
+
+Let $x(t)$ and $y(t)$ be source and receiving states, $z(t)$ a state that can control coupling, and $u(t)$ a separate contextual input. One candidate model is
+
+$$
+\dot y = F(y,z) + B(z)\phi(x) + D u(t).
+$$
+
+Here $\phi(x)$ gives source features, $B(z)$ weights or selects those features for transfer, and $F$ governs receiving dynamics. The resulting response can depend on the source history, the receiver's initial condition and persistence, and the dynamics of the control state. An explanation must say what supplies and updates these states in the concrete system. Anatomy can constrain which directions are available, while learned or changing dynamics can determine which are effective on a given trial. Cortical communication subspaces and context-dependent recurrent computation provide relevant precedents. [Semedo et al. (2019)](https://doi.org/10.1016/j.neuron.2019.01.026) · [Mante et al. (2013)](https://www.nature.com/articles/nature12742)
+
+**Worked dissociation.** Suppose a source holds a binary distinction $x$, an interface copies it to a receiver register $y$, and the report reads $y$. Compare transfer of both values with an independent readout of the source and a direct receiver test that writes the same values to $y$. For the idealized failures below, a pass means both values can be distinguished.
+
+| Intervention | Source test | Direct receiver test | Transfer test |
+| --- | --- | --- | --- |
+| Clamp the source to a constant | Fail | Pass | Fail |
+| Set the transmitted value to a constant | Pass | Pass | Fail |
+| Set the final report to a constant | Pass | Fail | Fail |
+
+The abstract correspondence $y=x$ remains specifiable throughout. The pattern of failures locates which part of the artificial system has stopped realizing it under these interventions. In a recurrent system, the tests also have to distinguish altered coupling from failure to maintain a state that was briefly available. Probes at multiple times can help distinguish the two. This is the cross-representation counterpart to cutting and replaying the remote error signal in section 7.
+
+### 14.1 An artificial test with joint-embedding prediction
+
+LeCun's joint-embedding predictive architecture (JEPA) gives an explicit computational example. A context encoder and a target encoder produce representations, and a predictor estimates the target representation from the context representation, optionally conditioned on other variables. The predictor implements a transformation the system can use. The embeddings can belong to the same modality. Their role as concept or semantic states would need independent evidence. [LeCun (2022), §4.4](https://openreview.net/pdf/315d43ba26f55357a84cec9a7ed15a6610094f79.pdf#page=24)
+
+Compare a fixed projection, a context-conditioned single-step predictor, and a recurrent interface using the same source and destination representations where feasible. For example, represent a plan with precedence and subroutine structure, then transfer it to a language system for revision. Hold out assignments of known actions to new roles and plans of unseen depths. Check that both precedence and grouping survive in the revision and can be used when reconstructing a plan. Intervene on the interface and test each endpoint independently as in the worked dissociation.
+
+When the target embedding is learned jointly with the predictor, low prediction error can coexist with loss of distinctions needed downstream. Specify those distinctions and tests before training. Success would establish a way to implement this transfer in an artificial system. A fixed projection that preserves the same relations and generalizes as well would reduce the case for recurrent coupling on that task.
+
+### 14.2 Conceptual and semantic representations
+
+*Concept space* is a working term for a possible source representation. *Semantic space* here concerns meaning available to linguistic operations. The theory leaves open how concepts relate to conscious experience, percepts, and goals, and whether a concept is best represented as a point, a region, a trajectory, or a recursively composed object. A separate conjecture is that the source space may be more constrained by the system's organization than its linguistic semantics. Such a difference would need evidence about what can vary independently and what must be learned.
+
+An operational test can proceed without fixing a universal definition of a concept. Specify a distinction and a family of queries or actions in which it matters. Seek a source representation that carries the distinction across changes in wording, context, and response. Then test whether a specified mapping makes it usable in the receiving space. A representation can preserve precedence while dropping exact wording, or preserve wording while losing which event is a prerequisite. Which distinction must survive depends on the task. This extends the question-family criterion in section 12 to transfer between systems with different operations.
+
+## 15. Cross-modal transfer and the action–language connection
+
+The Project Prakash study of Molyneux's question found that newly sighted participants could match shapes within touch and within vision while initially struggling to match shapes across the two modalities. Cross-modal performance improved after sight onset. This motivates a distinction between within-space proficiency and the ability to transfer between spaces. The result leaves room for improvements in visual shape representation as well as changes in cross-modal alignment. [Held et al. (2011)](https://www.nature.com/articles/nn.2795) · [Schwenkler (2012)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3485845/)
+
+The same distinction allows separate representations to share hierarchical machinery. Action plans can group movements into subgoals and larger plans. Language can group words into constituents and larger structures. One hypothesis is that linguistic composition reuses some of the machinery for selecting and maintaining hierarchical units in action. Overlapping basal ganglia activity during tool use and syntax and reported behavioral transfer make shared machinery testable. The stronger proposal about evolutionary reuse remains open. Test whether measures generalize across action and language specifically with hierarchy depth, controlling for sequence length and difficulty, and vary conceptual-to-language transfer separately from syntax. [Thibault et al. (2021)](https://pubmed.ncbi.nlm.nih.gov/34762470/)
+
+## 16. Teaching a learner to change representations
+
+A Socratic tutor can treat a learner's current formulation as a hypothesis. Questions probe which givens the learner has registered, what they think the goal is, which constraints they take to be binding, and what moves they think are available. The next question can then target the barrier. A misconception about an operation calls for a different question from an unnecessary constraint or a representation that makes a useful invariant hard to see. Jane Street's `socratic-tutor` supplies a baseline dialogue with a diagnostic and one question at a time. The extension here is to use representational change to choose the questions. [Jane Street's Socratic tutor](https://github.com/janestreet/agent_skills/tree/master/socratic-tutor)
+
+For the pump example, first ask which quantities are stated and when each pump begins to contribute. If the learner has the givens and constraint, ask what changes at minute five. For the product example, ask “What changes if we add the same amount to one number that we subtract from the other?” If the learner sees that the sum is preserved, a later question can ask how to express every candidate using that one change. FEL can keep the constraints and the rationale for a hint explicit while the dialogue remains in ordinary language. The tutor can also ask the learner what must be preserved when carrying the answer back.
+
+The proposed test compares a Socratic tutor using these probes against a tutor using the same model and question budget with ordinary step-guided hints. Measure correct understanding of the initial problem, time and guidance needed, and whether the learner independently selects and justifies a useful representation on an unseen problem. Vary surface wording and retain the underlying constraint in some transfer problems. Change the constraint in others so that copying the previous method can fail. Performance under these changes tests whether the learner acquired a reusable transformation and its conditions of use.
 
 ## Status
 
 The finite protocol yields theorems. The proposed connection from learning and integration to basin changes requires experiments. General identification of endogenous goals, privileged boundaries and a predictive learning law remain open. No claim of novelty or complete formalization of TAME is made.
 
-Run `python3 goals_check.py` for section 6, `python3 unified_check.py` for exhaustive finite checks, and `python3 tame_check.py` and `python3 check.py` for the earlier examples.
+Sections 13–16 give operational definitions, worked examples, and proposed tests. The reformulation and interface examples establish specific logical distinctions under their stated assumptions. The proposed geometric criterion, tutoring results, and the mechanism of shared hierarchy in action and language remain open.
+
+See [`goals_check.py`](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/goal_identification/goals_check.py) for section 6 and [`unified_check.py`](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/iterated_dynamics/unified_check.py) for exhaustive finite checks. The [iterated dynamics examples](https://git.dmsinstitute.org/DMSI/tame-wm/src/branch/main/tests/iterated_dynamics) include earlier checks.
