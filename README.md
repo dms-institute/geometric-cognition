@@ -2,6 +2,8 @@
 
 A theory of cognition, and an AI that implements it.
 
+New contributors: see [START_HERE.md](START_HERE.md).
+
 **The theory** (`theory/`) treats cognition as geometry: problems, goals and concepts live in a
 problem space with its own intrinsic metric, and thinking is flow through that space. The working
 theory is in [`theory/theory.md`](theory/theory.md). The TAME formalization, with its intrinsic
