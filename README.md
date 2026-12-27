@@ -57,7 +57,7 @@ theory/    the theory (math)
 
 ## Related
 
-- [](https://github.com/dms-institute/cffm): Cognitive Flow Field Model — FEL-constrained spatiotemporal flow fields over the DMST world model.
+- [`cffm`](https://github.com/dms-institute/cffm): Cognitive Flow Field Model — FEL-constrained spatiotemporal flow fields over the DMST world model.
 - [`inference-engine`](https://github.com/dms-institute/inference-engine): fast runtime and kernels for this AI and for local LLMs.
 - [`tame-wm`](https://github.com/dms-institute/tame-wm): the formal TAME world model and differential-geometric paper.
 - [`dmst-wm`](https://github.com/dms-institute/dmst-wm): the DMST world model.
