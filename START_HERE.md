@@ -38,4 +38,4 @@ Settled: the v2 result and its ablation (parsimony ranking gives +22 solves over
 
 ## Who to ask
 
-David (DMSI). Open an issue on DMSI Git for questions, or mention it in your pull request.
+David (DMSI). Ask in your pull request, or email contact@dmsinstitute.org.
